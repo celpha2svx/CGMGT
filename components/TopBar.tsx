@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { ChevronDown, ClipboardCheck, KeyRound, LogOut, UserRound } from 'lucide-react';
 import { signOutAction } from '@/app/actions/auth';
 import type { StaffRole } from '@/lib/supabase/types';
 
@@ -11,43 +12,39 @@ export function TopBar({ email, role }: TopBarProps) {
   const roleLabel = role === 'rep' ? 'Course Rep' : 'Assistant';
 
   return (
-    <header className="bg-white border-b border-slate-200">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <Link
-            href="/"
-            className="text-base sm:text-lg font-bold tracking-tight text-slate-900 hover:text-indigo-700"
-          >
-            LUMINARIES COURSE MANAGEMENT
-          </Link>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-3 text-sm">
-          <span className="text-slate-700 font-medium break-all">{email}</span>
-          <span
-            className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-              role === 'rep'
-                ? 'bg-indigo-100 text-indigo-800'
-                : 'bg-slate-100 text-slate-800'
-            }`}
-          >
-            {roleLabel}
+    <header className="dashboard-topbar">
+      <div className="dashboard-topbar-inner">
+        <Link href="/" className="dashboard-brand">
+          <span className="dashboard-brand-mark"><ClipboardCheck size={19} strokeWidth={2.2} /></span>
+          <span>
+            <span className="dashboard-brand-name">Score Sheet</span>
+            <span className="dashboard-brand-caption">OAU · Course records</span>
           </span>
-          <Link
-            href="/reset-password"
-            className="inline-flex items-center min-h-[36px] px-2.5 py-1.5 rounded-md border border-slate-300 bg-white text-slate-700 font-medium hover:bg-slate-50"
-          >
-            Reset password
-          </Link>
+        </Link>
+
+        <div className="dashboard-account-desktop">
+          <span className="dashboard-account-email">{email}</span>
+          <span className={`dashboard-role ${role === 'rep' ? 'dashboard-role-rep' : ''}`}>{roleLabel}</span>
+          <Link href="/reset-password" className="dashboard-account-link">Reset password</Link>
           <form action={signOutAction}>
-            <button
-              type="submit"
-              className="inline-flex items-center min-h-[36px] px-3 py-1.5 rounded-md bg-slate-900 text-white font-medium hover:bg-slate-800 cursor-pointer"
-            >
-              Sign out
-            </button>
+            <button type="submit" className="dashboard-signout">Sign out</button>
           </form>
         </div>
+
+        <details className="dashboard-account-mobile">
+          <summary aria-label="Account menu">
+            <UserRound size={18} />
+            <ChevronDown size={15} />
+          </summary>
+          <div className="dashboard-account-popover">
+            <p className="dashboard-account-popover-email">{email}</p>
+            <p className={`dashboard-role ${role === 'rep' ? 'dashboard-role-rep' : ''}`}>{roleLabel}</p>
+            <Link href="/reset-password"><KeyRound size={16} /> Reset password</Link>
+            <form action={signOutAction}>
+              <button type="submit"><LogOut size={16} /> Sign out</button>
+            </form>
+          </div>
+        </details>
       </div>
     </header>
   );

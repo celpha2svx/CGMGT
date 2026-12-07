@@ -3,6 +3,7 @@ import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { RosterManager } from '@/components/RosterManager';
 import { BatchPrep } from '@/components/BatchPrep';
 import { BatchPanel } from '@/components/BatchPanel';
+import { DashboardWorkspace } from '@/components/DashboardWorkspace';
 
 export default async function DashboardPage() {
   const session = await requireStaffSession();
@@ -64,11 +65,20 @@ export default async function DashboardPage() {
     };
   });
 
+  const roster = students ?? [];
+  const baseCount = roster.filter((student) => student.is_default).length;
+
   return (
-    <div className="space-y-8">
-      <RosterManager students={students ?? []} />
-      <BatchPrep students={students ?? []} role={session.role} />
-      <BatchPanel batches={batchSummaries} role={session.role} />
-    </div>
+    <DashboardWorkspace
+      baseCount={baseCount}
+      outstandingCount={roster.length - baseCount}
+      reviewContent={
+        <div className="dashboard-review-stack">
+          <BatchPanel batches={batchSummaries} role={session.role} />
+          <BatchPrep students={roster} role={session.role} />
+        </div>
+      }
+      rosterContent={<RosterManager students={roster} />}
+    />
   );
 }

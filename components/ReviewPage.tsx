@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { CircleHelp } from 'lucide-react';
 
 interface ReviewStudent {
   id: string;
@@ -27,11 +28,11 @@ interface ReviewPageProps {
 }
 
 export function ReviewPage({ batchId }: ReviewPageProps) {
+  const missingDialogRef = useRef<HTMLDialogElement>(null);
   const [snapshot, setSnapshot] = useState<ReviewSnapshot | null>(null);
   const [closed, setClosed] = useState(false);
   const [query, setQuery] = useState('');
   const [activeFlag, setActiveFlag] = useState<string | null>(null);
-  const [missingOpen, setMissingOpen] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [notice, setNotice] = useState('');
 
@@ -151,7 +152,7 @@ export function ReviewPage({ batchId }: ReviewPageProps) {
         website: String(formData.get('website') ?? ''),
       });
       if (succeeded) {
-        setMissingOpen(false);
+        missingDialogRef.current?.close();
         setNotice('Your name was sent to the course rep for review.');
       }
     } catch {
@@ -175,7 +176,7 @@ export function ReviewPage({ batchId }: ReviewPageProps) {
   }
 
   return (
-    <main className="mx-auto max-w-2xl px-4 pb-12 pt-6 sm:pt-10">
+    <main className="review-page mx-auto max-w-2xl px-4 pb-32 pt-6 sm:pb-12 sm:pt-10">
       <header className="border-b border-slate-300 pb-5">
         <p className="text-xs font-semibold uppercase text-emerald-800">Student details review</p>
         <h1 className="mt-2 text-2xl font-bold text-slate-950">{snapshot.batch.courseCode}</h1>
@@ -231,29 +232,35 @@ export function ReviewPage({ batchId }: ReviewPageProps) {
         {visibleStudents.length === 0 && <p className="py-8 text-center text-base text-slate-600">No students match this search.</p>}
       </section>
 
-      <section className="mt-8 border-t border-slate-300 pt-5">
-        {!missingOpen ? (
-          <button type="button" onClick={() => setMissingOpen(true)} className="min-h-11 rounded-md border border-slate-300 px-4 text-sm font-semibold">My name isn&apos;t here</button>
-        ) : (
-          <form onSubmit={(event) => void reportMissing(event)} className="space-y-3">
-            <h2 className="text-lg font-semibold">Report a missing name</h2>
-            <label className="block text-sm font-medium">Full name
-              <input name="name" required minLength={2} maxLength={120} className="mt-1 min-h-11 w-full rounded-md border border-slate-300 px-3 text-base" />
-            </label>
-            <label className="block text-sm font-medium">Matric number (optional)
-              <input name="matricNo" maxLength={20} className="mt-1 min-h-11 w-full rounded-md border border-slate-300 px-3 text-base" />
-            </label>
-            <label className="block text-sm font-medium">Note (optional)
-              <textarea name="comment" maxLength={500} rows={3} className="mt-1 w-full rounded-md border border-slate-300 p-3 text-base" />
-            </label>
-            <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
-            <div className="flex flex-wrap gap-2">
-              <button disabled={busy === 'missing'} className="min-h-11 rounded-md bg-slate-900 px-4 text-sm font-semibold text-white disabled:opacity-50">{busy === 'missing' ? 'Sending…' : 'Send to course rep'}</button>
-              <button type="button" onClick={() => setMissingOpen(false)} className="min-h-11 rounded-md border border-slate-300 px-4 text-sm font-semibold">Cancel</button>
-            </div>
-          </form>
-        )}
-      </section>
+      <dialog ref={missingDialogRef} className="review-missing-sheet">
+        <div className="review-sheet-heading">
+          <div>
+            <p className="dashboard-eyebrow">Add a correction</p>
+            <h2 className="dashboard-section-title">Report a missing name</h2>
+          </div>
+          <button type="button" aria-label="Close form" onClick={() => missingDialogRef.current?.close()} className="review-sheet-close">×</button>
+        </div>
+        <form onSubmit={(event) => void reportMissing(event)} className="space-y-3 p-5">
+          <label className="block text-sm font-medium">Full name
+            <input name="name" required minLength={2} maxLength={120} className="mt-1 min-h-11 w-full rounded-md border border-slate-300 px-3 text-base" />
+          </label>
+          <label className="block text-sm font-medium">Matric number (optional)
+            <input name="matricNo" maxLength={20} className="mt-1 min-h-11 w-full rounded-md border border-slate-300 px-3 text-base" />
+          </label>
+          <label className="block text-sm font-medium">Note (optional)
+            <textarea name="comment" maxLength={500} rows={3} className="mt-1 w-full rounded-md border border-slate-300 p-3 text-base" />
+          </label>
+          <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
+          <button disabled={busy === 'missing'} className="dashboard-primary-action w-full justify-center disabled:opacity-50">
+            {busy === 'missing' ? 'Sending...' : 'Send to course rep'}
+          </button>
+        </form>
+      </dialog>
+      <div className="review-missing-dock">
+        <button type="button" onClick={() => missingDialogRef.current?.showModal()} className="dashboard-secondary-action review-missing-trigger">
+          <CircleHelp size={17} /> My name isn&apos;t here
+        </button>
+      </div>
       {notice && <p role="status" className="mt-5 text-sm text-slate-700">{notice}</p>}
     </main>
   );

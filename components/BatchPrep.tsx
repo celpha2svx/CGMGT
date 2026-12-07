@@ -2,6 +2,7 @@
 
 import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { Link2 } from 'lucide-react';
 import { addOneOffStudent, createBatch } from '@/app/actions/batches';
 import type { StaffRole } from '@/lib/supabase/types';
 import { normalizeMatric } from '@/lib/matric';
@@ -131,13 +132,14 @@ export function BatchPrep({ students: initialStudents, role }: BatchPrepProps) {
   }
 
   return (
-    <section className="flex flex-wrap items-center justify-between gap-4 border-y border-slate-200 py-5">
+    <section className="dashboard-create-section">
       <div>
-        <h2 className="text-lg font-semibold text-slate-900">Review batch</h2>
-        <p className="mt-1 text-sm text-slate-600">Prepare a course list for student verification.</p>
+        <p className="dashboard-eyebrow">New course list</p>
+        <h2 className="dashboard-create-title">Prepare a review link</h2>
+        <p className="dashboard-create-copy">Choose the students who need to check this sheet.</p>
       </div>
-      <button type="button" onClick={openDialog} className="min-h-11 rounded-md bg-emerald-800 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-900">
-        Create review link
+      <button type="button" onClick={openDialog} className="dashboard-primary-action">
+        <Link2 size={17} /> Create review link
       </button>
 
       <dialog

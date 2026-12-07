@@ -2,6 +2,7 @@
 
 import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { Copy, Flag, Link2, LockKeyhole, RotateCcw, UnlockKeyhole } from 'lucide-react';
 import { ExportSheet } from '@/components/ExportSheet';
 import {
   applyBatchFlag,
@@ -129,17 +130,21 @@ export function BatchPanel({ batches, role }: BatchPanelProps) {
   }
 
   return (
-    <section className="border-y border-slate-300 py-5">
+    <section className="dashboard-batch-section">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold uppercase text-emerald-800">Verification</p>
-          <h2 className="mt-1 text-xl font-bold text-slate-950">Review batches</h2>
+          <p className="dashboard-eyebrow">Current course</p>
+          <h2 className="dashboard-section-title">Review & export</h2>
         </div>
         {current && (
-          <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={() => void copyReviewLink(current.id)} className="min-h-11 rounded-md border border-slate-300 px-3 text-sm font-semibold">Copy review link</button>
-            <button type="button" onClick={() => flagsDialog.current?.showModal()} className="min-h-11 rounded-md border border-slate-300 px-3 text-sm font-semibold">
-              Review flags ({openFlags.length})
+          <div className="batch-quick-actions">
+            {current.status === 'pending_review' && current.link_open && (
+              <button type="button" onClick={() => void copyReviewLink(current.id)} className="dashboard-primary-action">
+                <Copy size={16} /> Copy review link
+              </button>
+            )}
+            <button type="button" onClick={() => flagsDialog.current?.showModal()} className="dashboard-secondary-action">
+              <Flag size={16} /> Flags <span className="batch-action-count">{openFlags.length}</span>
             </button>
           </div>
         )}
@@ -150,7 +155,7 @@ export function BatchPanel({ batches, role }: BatchPanelProps) {
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <h3 className="text-lg font-semibold">{current.course_code}: {current.course_title}</h3>
-              <span className="rounded-sm bg-slate-100 px-2 py-1 text-xs font-semibold uppercase text-slate-800">
+              <span className="dashboard-status">
                 {current.status.replace('_', ' ')}
               </span>
             </div>
@@ -165,10 +170,12 @@ export function BatchPanel({ batches, role }: BatchPanelProps) {
           <div className="flex flex-wrap gap-2">
             {isRep && current.status === 'pending_review' && (
               <>
-                <button type="button" onClick={() => void toggleLink()} disabled={busy} className="min-h-11 rounded-md border border-slate-300 px-3 text-sm font-semibold disabled:opacity-50">
+                <button type="button" onClick={() => void toggleLink()} disabled={busy} className="dashboard-secondary-action disabled:opacity-50">
+                  <Link2 size={16} />
                   {current.link_open ? 'Close link' : 'Reopen link'}
                 </button>
-                <button type="button" onClick={() => void handleUnlock()} disabled={busy || openFlags.length > 0} title={openFlags.length ? 'Resolve open flags first' : undefined} className="min-h-11 rounded-md bg-slate-900 px-3 text-sm font-semibold text-white disabled:opacity-50">
+                <button type="button" onClick={() => void handleUnlock()} disabled={busy || openFlags.length > 0} title={openFlags.length ? 'Resolve open flags first' : undefined} className="dashboard-primary-action disabled:opacity-50">
+                  {current.link_open ? <LockKeyhole size={16} /> : <UnlockKeyhole size={16} />}
                   Unlock for export
                 </button>
               </>
@@ -203,7 +210,7 @@ export function BatchPanel({ batches, role }: BatchPanelProps) {
                   ) : null}
                 </div>
                 {isRep && batch.status === 'exported' && (
-                  <button type="button" onClick={() => void handleResync(batch.id)} disabled={busy} className="min-h-10 rounded-md border border-slate-300 px-3 font-semibold disabled:opacity-50">Resync</button>
+                  <button type="button" onClick={() => void handleResync(batch.id)} disabled={busy} className="dashboard-secondary-action disabled:opacity-50"><RotateCcw size={15} /> Resync</button>
                 )}
               </li>
             ))}
